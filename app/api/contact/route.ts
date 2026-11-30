@@ -20,15 +20,18 @@ export async function POST(req: Request) {
     const parsed = contactSchema.safeParse(json);
 
     if (!parsed.success) {
+      // Keep the schema detail in the server log; the response body stays generic so an
+      // anonymous poster cannot enumerate the field names or the userType discriminator.
+      console.error('Contact route: invalid form data', parsed.error.flatten());
       return NextResponse.json(
-        { message: 'Invalid form data', errors: parsed.error.flatten() },
+        { message: 'Invalid form data' },
         { status: 400 }
       );
     }
 
     const data: ContactFormData = parsed.data;
 
-    if (!process.env.RESEND_API_KEY || !process.env.RESEND_EMAIL) {
+    if (!process.env.RESEND_API_KEY || !process.env.RESEND_EMAIL || !process.env.RESEND_TO) {
       console.error('Contact route: missing Resend env vars');
       return NextResponse.json(
         { message: 'Email service not configured' },
@@ -39,7 +42,7 @@ export async function POST(req: Request) {
     const resend = new Resend(process.env.RESEND_API_KEY);
     await resend.emails.send({
       from: process.env.RESEND_EMAIL,
-      to: 'nikk4apps@gmail.com',
+      to: process.env.RESEND_TO,
       subject: `New ${data.userType} inquiry`,
       replyTo: data.email,
       text: generatePlainText(data),

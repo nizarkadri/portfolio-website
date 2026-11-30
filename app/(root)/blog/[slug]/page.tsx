@@ -20,7 +20,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return { title: p.title, description: p.excerpt, keywords: p.tags,
       openGraph: { title: p.title, description: p.excerpt, type: 'article', publishedTime: p.date, authors: [p.author], tags: p.tags, images: p.coverImage ? [p.coverImage] : undefined },
       twitter: { card: 'summary_large_image', title: p.title, description: p.excerpt } };
-  } catch { return { title: 'Post not found' }; }
+  } catch {
+    // Fail here rather than returning "Post not found" metadata: metadata resolves before
+    // the body streams, so an early notFound() keeps a junk slug from being served as a 200
+    // with indexable metadata (and cached at the edge for a year).
+    notFound();
+  }
 }
 
 const PROSE_ID = 'post-body';

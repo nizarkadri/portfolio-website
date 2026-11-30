@@ -54,6 +54,10 @@ GOOGLE_VERIFICATION_CODE=your-google-verification-code
 # Email Service (for contact form)
 NEXT_PUBLIC_FROM_EMAIL=contact@nizarsway.com
 RESEND_API_KEY=re_xxxxxxxx
+# verified sender the inquiry mail is sent from
+RESEND_EMAIL=contact@nizarsway.com
+# inbox the inquiry mail is delivered to (required; the contact route 500s without it)
+RESEND_TO=you@example.com
 ```
 
 ### 2. Required Assets

@@ -1,6 +1,6 @@
 # Personal Portfolio Website
 
-A modern, dynamic portfolio website built with Next.js 15.2.2, React 19, and Tailwind CSS, featuring a futuristic design with interactive 3D elements, smooth animations, and advanced performance optimizations.
+A modern, dynamic portfolio website built with Next.js 15.5, React 19, and Tailwind CSS, featuring a futuristic design with interactive 3D elements, smooth animations, and advanced performance optimizations.
 
 ## Features
 
@@ -8,7 +8,7 @@ A modern, dynamic portfolio website built with Next.js 15.2.2, React 19, and Tai
 - 💫 Interactive 3D elements using Three.js and React Three Fiber
 - 🎭 Smooth animations powered by Framer Motion
 - 📱 Fully responsive layout with mobile-first approach
-- 🚀 Server-side rendering and API routes using Next.js 15.2.2
+- 🚀 Server-side rendering and API routes using Next.js 15.5
 - 📂 Dynamic project showcase with detailed case studies
 - ⚡ Optimized performance with next/image and static assets
 - 📧 Contact form with email integration using Resend
@@ -19,7 +19,7 @@ A modern, dynamic portfolio website built with Next.js 15.2.2, React 19, and Tai
 ## Tech Stack
 
 ### Core Technologies
-- **Frontend Framework:** Next.js 15.2.2 (App Router)
+- **Frontend Framework:** Next.js 15.5 (App Router)
 - **UI Library:** React 19
 - **Styling:** Tailwind CSS with Typography plugin
 - **Language:** TypeScript
@@ -58,6 +58,16 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+## Environment variables
+
+Local runs read `.env.local`; production reads the Cloud Run service environment. No `.env.example` is committed, and no real key belongs in the repo.
+
+| Variable | Purpose |
+| --- | --- |
+| `RESEND_API_KEY` | Resend API key used by `POST /api/contact` |
+| `RESEND_EMAIL` | Verified sender address the inquiry mail is sent **from** |
+| `RESEND_TO` | Inbox the inquiry mail is delivered **to**. Required — `POST /api/contact` answers 500 "Email service not configured" until it is set |
 
 ## Development
 

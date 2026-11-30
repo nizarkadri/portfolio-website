@@ -4,16 +4,73 @@ import type { NextConfig } from "next";
 // Within that week a returning visitor loads them from their own cache, with no request to the server at all.
 const WEEK = 60 * 60 * 24 * 7;
 
+// Applied to every route, pages and API handlers alike.
+// HSTS deliberately has no `preload`: www and the apex each answer 200 with their own
+// single-SAN certificate and neither redirects to the other, so preloading would strand
+// whichever hostname is not chosen. Add `preload` only after that canonical choice lands.
+const SECURITY_HEADERS = [
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+  {
+    // Everything this site needs today is same-origin: next/font is self-hosted, CSS is a
+    // single local stylesheet, and the only third parties are plain outbound <a> links
+    // (github.com, linkedin.com, schema.org). Ship report-only, browse every route, then
+    // rename to Content-Security-Policy once violations are zero. 'unsafe-inline' stays
+    // until a per-request nonce exists (the blog JSON-LD <Script> and Next's inlined
+    // __next_f flight payload both need it).
+    key: "Content-Security-Policy-Report-Only",
+    value:
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
+      "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; " +
+      "base-uri 'self'; form-action 'self'; object-src 'none'",
+  },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false, // stop naming the framework on every response
   images: {
     // resized copies made by next/image are kept as long as the originals
     minimumCacheTTL: WEEK,
   },
+  async redirects() {
+    // Permanent, not temporary: a 302 is re-fetched every time and is never cached as an
+    // upgrade. If the load balancer / Cloud Run URL map owns the plaintext hop instead,
+    // change it there — one place, and it survives app redeploys.
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "header", key: "x-forwarded-proto", value: "http" }],
+        destination: "https://nizarsway.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
+        // HTML and API routes used to arrive with s-maxage=31536000, which kept serving a
+        // pre-deploy shell — and a year-lived 200 for every junk blog slug — long after it
+        // stopped being current. Short shared lifetime, and let revalidation do the work.
+        source: "/:path*",
+        headers: [
+          ...SECURITY_HEADERS,
+          { key: "Cache-Control", value: "public, s-maxage=300, stale-while-revalidate=86400" },
+        ],
+      },
+      // "/:path*" also matches the two paths below, and on a repeated header key the later
+      // entry wins, so they sit after it and keep their long lifetimes: image copies for a
+      // week, and the content-hashed JS/CSS bundles for a year (their name changes whenever
+      // their bytes do, so they can never go stale).
+      {
         source: "/images/:path*",
         headers: [{ key: "Cache-Control", value: `public, max-age=${WEEK}, stale-while-revalidate=${60 * 60 * 24}` }],
+      },
+      {
+        source: "/_next/static/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
     ];
   },
