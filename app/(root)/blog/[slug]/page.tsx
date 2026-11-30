@@ -21,9 +21,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       openGraph: { title: p.title, description: p.excerpt, type: 'article', publishedTime: p.date, authors: [p.author], tags: p.tags, images: p.coverImage ? [p.coverImage] : undefined },
       twitter: { card: 'summary_large_image', title: p.title, description: p.excerpt } };
   } catch {
-    // Fail here rather than returning "Post not found" metadata: metadata resolves before
-    // the body streams, so an early notFound() keeps a junk slug from being served as a 200
-    // with indexable metadata (and cached at the edge for a year).
+    // A missing post must not resolve to "Post not found" metadata, which is indexable and
+    // gets edge-cached under L4's lifetime: metadata is settled before the body streams, so
+    // this is where the 404 has to be requested. Heads up: this segment also carries
+    // loading.tsx and error.tsx, and on 15.5.29 either one alone is enough for Next to flush
+    // a 200 before the not-found boundary answers, so an unknown slug still reads 200 until
+    // both are dropped (or dynamicParams=false can settle it at the router, which it cannot
+    // do while the app-level HTTP->HTTPS redirect in next.config.ts is still in place).
     notFound();
   }
 }
