@@ -1,4 +1,6 @@
-import type { NextConfig } from "next";
+// Plain JavaScript, not next.config.ts: the runtime image installs production dependencies only, and since
+// Next 15.5 loading a .ts config needs the typescript package at startup. Without it the container tries to
+// npm-install typescript, fails, and exits (the 2026-12-05 outage).
 
 // Images keep their file names when they change, so browsers may reuse them for a week and then check again.
 // Within that week a returning visitor loads them from their own cache, with no request to the server at all.
@@ -29,7 +31,8 @@ const SECURITY_HEADERS = [
   },
 ];
 
-const nextConfig: NextConfig = {
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   poweredByHeader: false, // stop naming the framework on every response
   images: {
     // resized copies made by next/image are kept as long as the originals
