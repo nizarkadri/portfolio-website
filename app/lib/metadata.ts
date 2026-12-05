@@ -30,6 +30,9 @@ export const siteMetadata: Metadata = {
   },
   description: 'Full-Stack AI Engineer in Toronto building AI products end to end: RAG assistants, agent workflows, MCP developer tools, and the Next.js, Python and Google Cloud systems that run them.',
   keywords: 'AI engineer, full-stack AI engineer, LLM applications, RAG, AI agents, agent orchestration, context engineering, prompt engineering, MCP server, AI developer tools, Next.js, TypeScript, Python, Google Cloud Run, full stack developer, Toronto',
+  // Each page names its own address on nizarsway.com, so search engines keep one copy of it
+  // ('./' resolves to the page's own path).
+  alternates: { canonical: './' },
   authors: [{ name: 'Nizar Kadri' }],
   creator: 'Nizar Kadri',
   publisher: 'Nizar Kadri',
@@ -72,16 +75,16 @@ export const siteMetadata: Metadata = {
     },
   },
   manifest: '/manifest.json',
+  // NK on a black and a white chess square. The ?v= number makes browsers that cached the old icon fetch
+  // this one: raise it whenever the icon files change.
   icons: {
     icon: [
-      { url: '/favicon.svg', type: 'image/svg+xml' },
-      { url: '/favicon.ico', sizes: '32x32', type: 'image/x-icon' },
+      { url: '/favicon.ico?v=2', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: '/favicon.svg?v=2', type: 'image/svg+xml' },
+      { url: '/icon-192.png?v=2', sizes: '192x192', type: 'image/png' },
     ],
     apple: [
-      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
-    other: [
-      { rel: 'mask-icon', url: '/safari-pinned-tab.svg', color: '#0b0f15' },
+      { url: '/apple-touch-icon.png?v=2', sizes: '180x180', type: 'image/png' },
     ],
   },
   verification: {

@@ -55,10 +55,18 @@ export function rateLimit(
 	};
 }
 
+// Key the bucket on the hop the load balancer added, not the one the client chose.
+// GCLB appends the real client address, so "203.0.113.1" arrives as
+// "203.0.113.1, <real client ip>" and the right-most entry is the actual peer.
 export function getClientIp(req: Request): string {
 	const forwarded = req.headers.get("x-forwarded-for");
 	if (forwarded) {
-		return forwarded.split(",")[0].trim();
+		const hops = forwarded.split(",").map((h) => h.trim()).filter(Boolean);
+		const candidate = hops.at(-1);
+		if (candidate) return candidate;
 	}
-	return "global";
+	// No header at all (only reachable off the load balancer, e.g. from inside the
+	// platform): give the request its own bucket instead of the old "global" key,
+	// which every header-less visitor had to share.
+	return `unknown:${crypto.randomUUID()}`;
 }
