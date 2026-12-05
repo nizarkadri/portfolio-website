@@ -5,9 +5,9 @@ import type { NextConfig } from "next";
 const WEEK = 60 * 60 * 24 * 7;
 
 // Applied to every route, pages and API handlers alike.
-// HSTS deliberately has no `preload`: www and the apex each answer 200 with their own
-// single-SAN certificate and neither redirects to the other, so preloading would strand
-// whichever hostname is not chosen. Add `preload` only after that canonical choice lands.
+// HSTS deliberately has no `preload`: www and the apex each have their own single-SAN
+// certificate. www now redirects to the apex (see redirects below); add `preload` once that
+// redirect is live and confirmed in production.
 const SECURITY_HEADERS = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -40,6 +40,14 @@ const nextConfig: NextConfig = {
     // upgrade. If the load balancer / Cloud Run URL map owns the plaintext hop instead,
     // change it there — one place, and it survives app redeploys.
     return [
+      {
+        // nizarsway.com is the site's one address (sitemap, robots, metadataBase). www served a full
+        // duplicate, so search engines indexed both and showed the www copy; send it home instead.
+        source: "/:path*",
+        has: [{ type: "host", value: "www.nizarsway.com" }],
+        destination: "https://nizarsway.com/:path*",
+        permanent: true,
+      },
       {
         source: "/:path*",
         has: [{ type: "header", key: "x-forwarded-proto", value: "http" }],

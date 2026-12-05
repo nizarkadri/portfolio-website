@@ -30,6 +30,9 @@ export const siteMetadata: Metadata = {
   },
   description: 'Full-Stack AI Engineer in Toronto building AI products end to end: RAG assistants, agent workflows, MCP developer tools, and the Next.js, Python and Google Cloud systems that run them.',
   keywords: 'AI engineer, full-stack AI engineer, LLM applications, RAG, AI agents, agent orchestration, context engineering, prompt engineering, MCP server, AI developer tools, Next.js, TypeScript, Python, Google Cloud Run, full stack developer, Toronto',
+  // Each page names its own address on nizarsway.com, so search engines keep one copy of it
+  // ('./' resolves to the page's own path).
+  alternates: { canonical: './' },
   authors: [{ name: 'Nizar Kadri' }],
   creator: 'Nizar Kadri',
   publisher: 'Nizar Kadri',
