@@ -524,15 +524,21 @@ export default function WorkWorld({ projects, fallback }: { projects: ProjectSum
           )}
           <div className="pw__links" data-part="">
             {current ? (
-              <>
-                <Link href={`/projects/${current.slug}`} className="lg-cta lg-cta--sm">Case study <Arrow /></Link>
-                {current.liveUrl && (
-                  <a href={current.liveUrl} target="_blank" rel="noreferrer noopener" className="pj-pill" aria-label={`Live preview of ${name}${current.liveInviteOnly ? ', invite only: ask for an invite on the contact page' : ''} (opens in a new tab)`}>{current.liveInviteOnly ? 'Live · invite' : 'Live preview'}</a>
-                )}
-                {current.repoUrl && (
-                  <a href={current.repoUrl} target="_blank" rel="noreferrer noopener" className="pj-pill" aria-label={`Source code of ${name} (opens in a new tab)`}>Code</a>
-                )}
-              </>
+              current.directLiveCta && current.liveUrl ? (
+                <a href={current.liveUrl} target="_blank" rel="noreferrer noopener" className="lg-cta lg-cta--sm" aria-label={`${current.liveLabel || 'Live preview'} — ${name} (opens in a new tab)`}>
+                  {current.liveLabel || 'Live preview'} <Arrow />
+                </a>
+              ) : (
+                <>
+                  <Link href={`/projects/${current.slug}`} className="lg-cta lg-cta--sm">Case study <Arrow /></Link>
+                  {current.liveUrl && (
+                    <a href={current.liveUrl} target="_blank" rel="noreferrer noopener" className="pj-pill" aria-label={`Live preview of ${name}${current.liveInviteOnly ? ', invite only: ask for an invite on the contact page' : ''} (opens in a new tab)`}>{current.liveLabel || (current.liveInviteOnly ? 'Live · invite' : 'Live preview')}</a>
+                  )}
+                  {current.repoUrl && (
+                    <a href={current.repoUrl} target="_blank" rel="noreferrer noopener" className="pj-pill" aria-label={`Source code of ${name} (opens in a new tab)`}>Code</a>
+                  )}
+                </>
+              )
             ) : (
               <button type="button" className="lg-cta lg-cta--sm" onClick={() => pick(0)}>Start with 01 <Arrow /></button>
             )}
@@ -565,12 +571,20 @@ export default function WorkWorld({ projects, fallback }: { projects: ProjectSum
                   {seen.technologies.slice(0, 6).map((t) => <li key={t} className="lg-chip">{t}</li>)}
                 </ul>
                 <div className="pj-links lg-up" style={{ ['--d' as string]: 210 }}>
-                  <Link href={`/projects/${seen.slug}`} className="lg-cta lg-cta--sm">Case study <Arrow /></Link>
-                  {seen.liveUrl && (
-                    <a href={seen.liveUrl} target="_blank" rel="noreferrer noopener" className="pj-pill" aria-label={`Live preview of ${seenName}${seen.liveInviteOnly ? ', invite only: ask for an invite on the contact page' : ''} (opens in a new tab)`}>{seen.liveInviteOnly ? 'Live · invite' : 'Live preview'}</a>
-                  )}
-                  {seen.repoUrl && (
-                    <a href={seen.repoUrl} target="_blank" rel="noreferrer noopener" className="pj-pill" aria-label={`Source code of ${seenName} (opens in a new tab)`}>Code</a>
+                  {seen.directLiveCta && seen.liveUrl ? (
+                    <a href={seen.liveUrl} target="_blank" rel="noreferrer noopener" className="lg-cta lg-cta--sm" aria-label={`${seen.liveLabel || 'Live preview'} — ${seenName} (opens in a new tab)`}>
+                      {seen.liveLabel || 'Live preview'} <Arrow />
+                    </a>
+                  ) : (
+                    <>
+                      <Link href={`/projects/${seen.slug}`} className="lg-cta lg-cta--sm">Case study <Arrow /></Link>
+                      {seen.liveUrl && (
+                        <a href={seen.liveUrl} target="_blank" rel="noreferrer noopener" className="pj-pill" aria-label={`Live preview of ${seenName}${seen.liveInviteOnly ? ', invite only: ask for an invite on the contact page' : ''} (opens in a new tab)`}>{seen.liveLabel || (seen.liveInviteOnly ? 'Live · invite' : 'Live preview')}</a>
+                      )}
+                      {seen.repoUrl && (
+                        <a href={seen.repoUrl} target="_blank" rel="noreferrer noopener" className="pj-pill" aria-label={`Source code of ${seenName} (opens in a new tab)`}>Code</a>
+                      )}
+                    </>
                   )}
                 </div>
               </div>

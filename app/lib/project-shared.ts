@@ -12,6 +12,10 @@ export interface ProjectFrontmatter {
   liveUrl?: string;
   /** The live app needs an invite: the link says so and points to the contact page. */
   liveInviteOnly?: boolean;
+  /** Custom label for the live link (e.g. "Download now"). */
+  liveLabel?: string;
+  /** On the Work section, show only the primary live CTA instead of Case study + Live preview. */
+  directLiveCta?: boolean;
   year?: string;
   status?: string;
   impact?: string;
@@ -31,6 +35,10 @@ export interface ProjectSummary {
   liveUrl?: string;
   /** The live app needs an invite: the link says so and points to the contact page. */
   liveInviteOnly?: boolean;
+  /** Custom label for the live link (e.g. "Download now"). */
+  liveLabel?: string;
+  /** On the Work section, show only the primary live CTA instead of Case study + Live preview. */
+  directLiveCta?: boolean;
   year?: string;
   status?: string;
   impact?: string;

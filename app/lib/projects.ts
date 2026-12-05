@@ -81,6 +81,8 @@ function normalizeProject(slug: string, data: ProjectFrontmatter): ProjectSummar
     repoUrl: data.repoUrl?.trim() || undefined,
     liveUrl: data.liveUrl?.trim() || undefined,
     liveInviteOnly: data.liveInviteOnly === true,
+    liveLabel: data.liveLabel?.trim() || undefined,
+    directLiveCta: data.directLiveCta === true,
     year: data.year?.trim() || undefined,
     status: data.status?.trim() || undefined,
     impact: data.impact?.trim() || undefined,

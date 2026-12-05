@@ -24,6 +24,16 @@ function Cover({ project, sizes, eager = false }: { project: ProjectSummary; siz
 }
 
 function Links({ project, compact = false }: { project: ProjectSummary; compact?: boolean }) {
+  if (project.directLiveCta && project.liveUrl) {
+    const label = project.liveLabel || 'Live preview';
+    return (
+      <div className="pj-links">
+        <a href={project.liveUrl} target="_blank" rel="noreferrer noopener" className={compact ? 'pj-pill' : 'lg-cta lg-cta--sm'} aria-label={`${label} — ${shortTitle(project.title)} (opens in a new tab)`}>
+          {label} {!compact && <Arrow />}
+        </a>
+      </div>
+    );
+  }
   return (
     <div className="pj-links">
       <Link href={`/projects/${project.slug}`} className={compact ? 'pj-pill' : 'lg-cta lg-cta--sm'}>
@@ -31,7 +41,7 @@ function Links({ project, compact = false }: { project: ProjectSummary; compact?
       </Link>
       {project.liveUrl && (
         <a href={project.liveUrl} target="_blank" rel="noreferrer noopener" className="pj-pill" aria-label={`Live preview of ${shortTitle(project.title)}${project.liveInviteOnly ? ', invite only: ask for an invite on the contact page' : ''} (opens in a new tab)`}>
-          {project.liveInviteOnly ? 'Live · invite' : 'Live preview'}
+          {project.liveLabel || (project.liveInviteOnly ? 'Live · invite' : 'Live preview')}
         </a>
       )}
       {project.repoUrl && (
