@@ -17,14 +17,34 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   try {
     const p = await getPostBySlug(slug);
-    const images = p.coverImage ? [{ url: p.coverImage, width: 1200, height: 675, alt: p.title }] : undefined;
+    const pageUrl = `https://nizarsway.com/blog/${slug}`;
+    const ogImg = p.ogImage;
+    const absoluteOg = ogImg ? `https://nizarsway.com${ogImg}` : undefined;
+    const images = absoluteOg
+      ? [{ url: absoluteOg, width: 1200, height: 630, type: 'image/jpeg', alt: p.title }]
+      : undefined;
     return {
       title: p.title,
       description: p.excerpt,
       keywords: p.tags,
       alternates: { canonical: `/blog/${slug}` },
-      openGraph: { title: p.title, description: p.excerpt, type: 'article', publishedTime: p.date, authors: [p.author], tags: p.tags, images },
-      twitter: { card: 'summary_large_image', title: p.title, description: p.excerpt, images: p.coverImage ? [p.coverImage] : undefined },
+      openGraph: {
+        title: p.title,
+        description: p.excerpt,
+        type: 'article',
+        url: pageUrl,
+        siteName: 'Nizar Kadri',
+        publishedTime: p.date,
+        authors: [p.author],
+        tags: p.tags,
+        ...(images ? { images } : {}),
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: p.title,
+        description: p.excerpt,
+        ...(absoluteOg ? { images: [{ url: absoluteOg, alt: p.title }] } : {}),
+      },
     };
   } catch {
     // A missing post must not resolve to "Post not found" metadata, which is indexable and
@@ -57,7 +77,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     publisher: { '@type': 'Person', name: post.author, url: 'https://nizarsway.com' },
     keywords: post.tags.join(', '),
     wordCount: post.wordCount,
-    ...(post.coverImage ? { image: `https://nizarsway.com${post.coverImage}` } : {}),
+    ...(post.ogImage || post.coverImage ? { image: `https://nizarsway.com${post.ogImage ?? post.coverImage}` } : {}),
     url,
     mainEntityOfPage: url,
   };

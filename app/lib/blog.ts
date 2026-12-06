@@ -10,16 +10,30 @@ import { BlogNode, BlogPost, BlogPostSummary, estimateReadingTime } from './blog
 const dir = path.join(process.cwd(), 'data/blog');
 const fileNames = () => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.md')) : []);
 
+function resolveOgImage(slug: string, coverImage?: string): string | undefined {
+  const staticCard = `/images/blog/og/${slug}.jpg`;
+  if (fs.existsSync(path.join(process.cwd(), 'public', 'images', 'blog', 'og', `${slug}.jpg`))) {
+    return staticCard;
+  }
+  if (coverImage && /\.(jpe?g|png)$/i.test(coverImage)) {
+    return coverImage;
+  }
+  return undefined;
+}
+
 function toSummary(slug: string, data: Record<string, unknown>, content: string): BlogPostSummary {
   const date = data.date instanceof Date ? data.date.toISOString() : String(data.date ?? new Date().toISOString());
   const wordCount = content.trim().split(/\s+/).filter(Boolean).length;
+  const resolvedSlug = String(data.slug ?? slug);
+  const coverImage = data.coverImage ? String(data.coverImage) : undefined;
   return {
-    slug: String(data.slug ?? slug),
+    slug: resolvedSlug,
     title: String(data.title ?? slug),
     excerpt: String(data.excerpt ?? ''),
     date,
     tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-    coverImage: data.coverImage ? String(data.coverImage) : undefined,
+    coverImage,
+    ogImage: resolveOgImage(resolvedSlug, coverImage),
     author: String(data.author ?? 'Nizar Kadri'),
     readingTime: typeof data.readingTime === 'number' ? data.readingTime : estimateReadingTime(content),
     featured: Boolean(data.featured),

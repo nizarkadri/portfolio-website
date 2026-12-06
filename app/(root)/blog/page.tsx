@@ -9,8 +9,21 @@ import '../../notes.css';
 
 export const metadata: Metadata = {
   title: 'Blog: AI Engineering Notes',
-  description: 'Notes from building with AI: agent workflows, RAG in practice, MCP tooling, and AI-driven mobile testing.',
-  openGraph: { title: 'Blog: AI Engineering Notes', description: 'Notes from building with AI: agent workflows, RAG in practice, MCP tooling, and AI-driven mobile testing.', type: 'website' },
+  description: 'Notes from building with AI: local LLMs on cloud GPUs, agent workflows, RAG in practice, MCP tooling, and AI-driven mobile testing.',
+  alternates: { canonical: '/blog' },
+  openGraph: {
+    title: 'Blog: AI Engineering Notes',
+    description: 'Notes from building with AI: local LLMs on cloud GPUs, agent workflows, RAG in practice, MCP tooling, and AI-driven mobile testing.',
+    type: 'website',
+    url: 'https://nizarsway.com/blog',
+    images: [{ url: 'https://nizarsway.com/images/blog/og/blog-index.jpg', width: 1200, height: 630, type: 'image/jpeg', alt: 'AI Engineering Notes — Nizar Kadri' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Blog: AI Engineering Notes',
+    description: 'Notes from building with AI: local LLMs on cloud GPUs, agent workflows, RAG in practice, MCP tooling, and AI-driven mobile testing.',
+    images: ['https://nizarsway.com/images/blog/og/blog-index.jpg'],
+  },
 };
 
 /**

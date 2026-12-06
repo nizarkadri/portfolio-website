@@ -16,7 +16,7 @@ export type BlogFrontmatter = z.infer<typeof blogFrontmatterSchema>;
 
 export interface BlogPostSummary {
   slug: string; title: string; excerpt: string; date: string; tags: string[];
-  coverImage?: string; author: string; readingTime: number; featured: boolean; wordCount: number;
+  coverImage?: string; ogImage?: string; author: string; readingTime: number; featured: boolean; wordCount: number;
 }
 export interface BlogNode { type: string; value?: string; children?: BlogNode[]; depth?: number; url?: string; alt?: string; ordered?: boolean; lang?: string; align?: string[]; }
 export interface BlogPost extends BlogPostSummary { contentAst: BlogNode; }
