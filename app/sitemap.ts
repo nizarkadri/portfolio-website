@@ -2,6 +2,8 @@ import { MetadataRoute } from 'next'
 import { getSortedProjectsData } from './lib/projects'
 import { getAllPosts } from './lib/blog'
 
+export const revalidate = 300;
+
 function getBaseUrl() {
   // Primary: Use environment variable (set in CI/CD)
   if (process.env.NEXT_PUBLIC_SITE_URL) {

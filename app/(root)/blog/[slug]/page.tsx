@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getAllPostSlugs, getPostBySlug, getPrevNext, getRelatedPosts } from '../../../lib/blog';
-import { formatBlogDate } from '../../../lib/blog-shared';
+import { formatBlogDate, toAbsoluteBlogUrl } from '../../../lib/blog-shared';
 import { BlogRow, BlogTags } from '../../../../components/BlogCard';
 import BlogArticle from '../../../../components/BlogArticle';
 import BlogProgress from '../../../../components/BlogProgress';
@@ -11,6 +11,8 @@ import BlogShare from '../../../../components/BlogShare';
 import { Arrow } from '../../../../components/Navbar';
 import '../../../blog-contact.css';
 
+export const revalidate = 300;
+
 export async function generateStaticParams() { return getAllPostSlugs(); }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -18,10 +20,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   try {
     const p = await getPostBySlug(slug);
     const pageUrl = `https://nizarsway.com/blog/${slug}`;
-    const ogImg = p.ogImage;
-    const absoluteOg = ogImg ? `https://nizarsway.com${ogImg}` : undefined;
+    const absoluteOg = toAbsoluteBlogUrl(p.ogImage);
+    const ogType = absoluteOg && /\.png$/i.test(absoluteOg) ? 'image/png' : 'image/jpeg';
     const images = absoluteOg
-      ? [{ url: absoluteOg, width: 1200, height: 630, type: 'image/jpeg', alt: p.title }]
+      ? [{ url: absoluteOg, width: 1200, height: 630, type: ogType, alt: p.title }]
       : undefined;
     return {
       title: p.title,
@@ -66,6 +68,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   try { post = await getPostBySlug(slug); } catch { notFound(); }
   const [related, { prev, next }] = await Promise.all([getRelatedPosts(slug), getPrevNext(slug)]);
   const url = `https://nizarsway.com/blog/${slug}`;
+  const jsonLdImage =
+    toAbsoluteBlogUrl(post.ogImage ?? post.coverImage) ?? `https://nizarsway.com/blog/${slug}/opengraph-image`;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -77,7 +81,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     publisher: { '@type': 'Person', name: post.author, url: 'https://nizarsway.com' },
     keywords: post.tags.join(', '),
     wordCount: post.wordCount,
-    ...(post.ogImage || post.coverImage ? { image: `https://nizarsway.com${post.ogImage ?? post.coverImage}` } : {}),
+    image: jsonLdImage,
     url,
     mainEntityOfPage: url,
   };

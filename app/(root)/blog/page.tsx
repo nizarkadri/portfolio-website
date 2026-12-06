@@ -1,30 +1,35 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getAllPosts, getAllTags } from '../../lib/blog';
+import { getAllPosts, getAllTags, getBlogIndexOgImage } from '../../lib/blog';
 import NotesIndex from '../../../components/blog/NotesIndex';
 import PieceCanvas from '../../../components/marble/PieceCanvas';
 import { Chars } from '../../../components/Kinetic';
 import '../../blog-contact.css';
 import '../../notes.css';
 
-export const metadata: Metadata = {
-  title: 'Blog: AI Engineering Notes',
-  description: 'Notes from building with AI: local LLMs on cloud GPUs, agent workflows, RAG in practice, MCP tooling, and AI-driven mobile testing.',
-  alternates: { canonical: '/blog' },
-  openGraph: {
+export const revalidate = 300;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const ogImage = await getBlogIndexOgImage();
+  return {
     title: 'Blog: AI Engineering Notes',
     description: 'Notes from building with AI: local LLMs on cloud GPUs, agent workflows, RAG in practice, MCP tooling, and AI-driven mobile testing.',
-    type: 'website',
-    url: 'https://nizarsway.com/blog',
-    images: [{ url: 'https://nizarsway.com/images/blog/og/blog-index.jpg', width: 1200, height: 630, type: 'image/jpeg', alt: 'AI Engineering Notes — Nizar Kadri' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Blog: AI Engineering Notes',
-    description: 'Notes from building with AI: local LLMs on cloud GPUs, agent workflows, RAG in practice, MCP tooling, and AI-driven mobile testing.',
-    images: ['https://nizarsway.com/images/blog/og/blog-index.jpg'],
-  },
-};
+    alternates: { canonical: '/blog' },
+    openGraph: {
+      title: 'Blog: AI Engineering Notes',
+      description: 'Notes from building with AI: local LLMs on cloud GPUs, agent workflows, RAG in practice, MCP tooling, and AI-driven mobile testing.',
+      type: 'website',
+      url: 'https://nizarsway.com/blog',
+      images: [{ url: ogImage, width: 1200, height: 630, type: 'image/jpeg', alt: 'AI Engineering Notes — Nizar Kadri' }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'Blog: AI Engineering Notes',
+      description: 'Notes from building with AI: local LLMs on cloud GPUs, agent workflows, RAG in practice, MCP tooling, and AI-driven mobile testing.',
+      images: [ogImage],
+    },
+  };
+}
 
 /**
  * The notes, as a typographic poster: NOTES at the full width of the page with a marble knight standing in front of

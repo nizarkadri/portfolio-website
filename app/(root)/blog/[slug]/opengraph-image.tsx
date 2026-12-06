@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { getAllPostSlugs, getPostBySlug } from '../../../lib/blog';
 
+export const revalidate = 300;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const alt = 'Engineering note on nizarsway.com';

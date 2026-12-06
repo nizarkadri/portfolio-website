@@ -17,16 +17,15 @@ const SECURITY_HEADERS = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
   {
-    // Everything this site needs today is same-origin: next/font is self-hosted, CSS is a
-    // single local stylesheet, and the only third parties are plain outbound <a> links
-    // (github.com, linkedin.com, schema.org). Ship report-only, browse every route, then
-    // rename to Content-Security-Policy once violations are zero. 'unsafe-inline' stays
-    // until a per-request nonce exists (the blog JSON-LD <Script> and Next's inlined
-    // __next_f flight payload both need it).
+    // Most resources are same-origin (self-hosted fonts, single stylesheet), and blog media
+    // loads from raw.githubusercontent.com (nizarkadri/blog-content). Ship report-only, browse
+    // every route, then rename to Content-Security-Policy once violations are zero.
+    // 'unsafe-inline' stays until a per-request nonce exists (the blog JSON-LD <Script> and
+    // Next's inlined __next_f flight payload both need it).
     key: "Content-Security-Policy-Report-Only",
     value:
       "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
-      "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; " +
+      "img-src 'self' https://raw.githubusercontent.com data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; " +
       "base-uri 'self'; form-action 'self'; object-src 'none'",
   },
 ];
@@ -37,6 +36,14 @@ const nextConfig = {
   images: {
     // resized copies made by next/image are kept as long as the originals
     minimumCacheTTL: WEEK,
+    // allow blog images hosted in nizarkadri/blog-content without opening an arbitrary image proxy
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "raw.githubusercontent.com",
+        pathname: "/nizarkadri/blog-content/**",
+      },
+    ],
   },
   async redirects() {
     // Permanent, not temporary: a 302 is re-fetched every time and is never cached as an
@@ -78,6 +85,10 @@ const nextConfig = {
       {
         source: "/images/:path*",
         headers: [{ key: "Cache-Control", value: `public, max-age=${WEEK}, stale-while-revalidate=${60 * 60 * 24}` }],
+      },
+      {
+        source: "/api/revalidate-blog",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
       },
       {
         source: "/_next/static/:path*",
