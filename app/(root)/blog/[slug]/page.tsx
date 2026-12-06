@@ -17,9 +17,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   try {
     const p = await getPostBySlug(slug);
-    return { title: p.title, description: p.excerpt, keywords: p.tags,
-      openGraph: { title: p.title, description: p.excerpt, type: 'article', publishedTime: p.date, authors: [p.author], tags: p.tags, images: p.coverImage ? [p.coverImage] : undefined },
-      twitter: { card: 'summary_large_image', title: p.title, description: p.excerpt } };
+    const images = p.coverImage ? [{ url: p.coverImage, width: 1200, height: 675, alt: p.title }] : undefined;
+    return {
+      title: p.title,
+      description: p.excerpt,
+      keywords: p.tags,
+      alternates: { canonical: `/blog/${slug}` },
+      openGraph: { title: p.title, description: p.excerpt, type: 'article', publishedTime: p.date, authors: [p.author], tags: p.tags, images },
+      twitter: { card: 'summary_large_image', title: p.title, description: p.excerpt, images: p.coverImage ? [p.coverImage] : undefined },
+    };
   } catch {
     // A missing post must not resolve to "Post not found" metadata, which is indexable and
     // gets edge-cached under L4's lifetime: metadata is settled before the body streams, so
@@ -40,8 +46,21 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   try { post = await getPostBySlug(slug); } catch { notFound(); }
   const [related, { prev, next }] = await Promise.all([getRelatedPosts(slug), getPrevNext(slug)]);
   const url = `https://nizarsway.com/blog/${slug}`;
-  const jsonLd = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.excerpt,
-    datePublished: post.date, author: { '@type': 'Person', name: post.author }, url, mainEntityOfPage: url };
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.excerpt,
+    datePublished: post.date,
+    dateModified: post.date,
+    author: { '@type': 'Person', name: post.author, url: 'https://nizarsway.com' },
+    publisher: { '@type': 'Person', name: post.author, url: 'https://nizarsway.com' },
+    keywords: post.tags.join(', '),
+    wordCount: post.wordCount,
+    ...(post.coverImage ? { image: `https://nizarsway.com${post.coverImage}` } : {}),
+    url,
+    mainEntityOfPage: url,
+  };
   const facts = [
     { label: 'Published', value: <time dateTime={post.date}>{formatBlogDate(post.date)}</time> },
     { label: 'Reading time', value: `${post.readingTime} min` },
